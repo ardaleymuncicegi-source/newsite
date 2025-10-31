@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hazbin Hotel - Cennetten Cehenneme</title>
+    
+    <!-- Tailwind CSS yükleniyor -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Özel fontlar yükleniyor -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Cinzel fontunu Tailwind'e ekliyoruz */
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .font-inter {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Kayan parlama efekti */
+        .shine-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        .shine-effect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: skewX(-25deg);
+            animation: shine 5s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            50% { left: 150%; }
+            100% { left: 150%; }
+        }
+
+        /* HELL SECTION: Şeytan Üçgeni Temalı Arka Plan: Kırmızı, Siyah ve Geometrik Desen */
+        .hell-background {
+            /* Üst üste binen gradyanlar ile geometrik/üçgen benzeri desen oluşturma */
+            background-color: #0d0d0d;
+            background-image: 
+                repeating-linear-gradient(45deg, #a00 0, #300 1px, transparent 1px, transparent 10%),
+                repeating-linear-gradient(-45deg, #a00 0, #300 1px, transparent 1px, transparent 10%),
+                repeating-radial-gradient(circle at 0 0, rgba(255, 0, 0, 0.1) 0, rgba(255, 0, 0, 0.1) 1px, #0d0d0d 1px, #0d0d0d 50px);
+            background-size: 50px 50px, 50px 50px, 100px 100px;
+            background-attachment: fixed;
+            position: relative;
+        }
+        
+        /* İçeriklerin arka planın üzerine çıkması için koyu katman */
+        .hell-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6); /* Genel opaklık */
+            z-index: 1;
+        }
+        .content-z-index > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Karakter kartları için daha çarpıcı stil */
+        .character-card {
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5), 0 0 5px rgba(255, 255, 0, 0.3);
+            transition: all 0.3s ease-in-out;
+        }
+        .character-card:hover {
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.8), 0 0 10px rgba(255, 255, 0, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        /* SVG kapsayıcısı için genel stil */
+        .character-art-container {
+            height: 256px; /* h-64 Tailwind sınıfına karşılık gelir */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Hell'de kırmızı tonlu gradient */
+            background: linear-gradient(180deg, rgba(0,0,0,0.8), rgba(139, 0, 0, 0.4));
+        }
+        .character-art-container svg {
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.7));
+        }
+
+        /* CENNET ARKAPLANI: Scroll ile rengi değişecek olan ana kapsayıcı */
+        .heaven-bg {
+            background-color: #F8F8FF; /* Phantom White */
+            transition: background-color 1s ease;
+        }
+
+        /* Scroll esnasında Cennetten Cehenneme geçiş için JavaScript ile eklenen sınıf */
+        .in-hell {
+            background-color: #1a1a1a; /* Koyu Gri/Siyah */
+        }
+        
+        /* Melek Kartları için stil */
+        .angel-card {
+            transition: transform 0.3s ease;
+            border: 2px solid;
+        }
+        .angel-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="font-inter h-full flex flex-col heaven-bg" id="body-transition">
+
+    <!-- Üst Navigasyon Çubuğu (Görünürlüğü her zaman korur) -->
+    <header class="bg-black bg-opacity-80 backdrop-blur-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="font-cinzel text-3xl font-bold text-red-600 tracking-wider">
+                HAZBIN HOTEL
+            </h1>
+            <div class="space-x-4 hidden sm:block">
+                <a href="#heaven-welcome" class="text-gray-300 hover:text-red-500 transition duration-300">Cennet</a>
+                <a href="#hell-welcome" class="text-gray-300 hover:text-red-500 transition duration-300">Cehennem</a>
+                <a href="#characters" class="text-gray-300 hover:text-red-500 transition duration-300">Karakterler</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CENNET BÖLÜMÜ - "Cennete Hoş Geldiniz" ve Exorcist Bilgileri -->
+    <!-- min-h-[300vh] ile Cennet bölümünü daha uzun yaparak Cehennem ile örtüşmeyi önlüyoruz. -->
+    <section id="heaven-welcome" class="min-h-[300vh] pt-20 pb-20 bg-white text-gray-900 shadow-xl shadow-gray-400 flex flex-col items-center">
+        
+        <!-- 1. Cennet Ana Karşılama (Sayfanın Üstünde Görünür) -->
+        <div class="w-full flex justify-center flex-grow items-center px-4 mb-20">
+            <div class="max-w-3xl bg-white bg-opacity-90 p-10 rounded-xl shadow-2xl shadow-indigo-200 border border-indigo-300/50 text-center">
+                <h2 class="font-cinzel text-6xl md:text-8xl font-extrabold text-indigo-700 drop-shadow-[0_4px_4px_rgba(0,0,255,0.2)]">
+                    CENNETE <span class="text-blue-500">HOŞ GELDİNİZ</span>
+                </h2>
+                <p class="mt-6 text-lg md:text-xl text-gray-700 max-w-xl mx-auto">
+                    Burası saf ışığın ve sonsuz huzurun olduğu yerdir. Ancak aşağıda, bir prenses imkansız bir göreve başladı.
+                </p>
+                <a href="#hell-welcome" class="shine-effect mt-10 inline-block bg-blue-600 text-white font-bold text-lg px-8 py-3 rounded-full shadow-xl shadow-blue-600/60 hover:bg-blue-700 transition duration-300 transform hover:scale-105 uppercase tracking-widest">
+                    Aşağıya İnin (Günah)
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Exorcist ve Baş Melekler Bilgisi -->
+        <div class="container mx-auto px-6 mt-20 md:mt-32 pt-16 border-t border-indigo-200/50">
+            <h3 class="font-cinzel text-4xl font-bold text-center text-indigo-600 mb-4">
+                Exorcist'lerin Amacı: Katliam
+            </h3>
+            <p class="text-lg text-gray-600 text-center max-w-4xl mx-auto mb-12">
+                Cehennem'deki aşırı nüfus sorununu çözmekle görevli bu melekler, her yıl "Katliam" adı verilen bir operasyonla günahkarları yok ederler. Bu eylemin liderleri ve sorumluları aşağıdadır.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Sera Kartı -->
+                <div class="bg-indigo-50 rounded-xl p-6 text-center angel-card border-indigo-400">
+                    <h4 class="text-2xl font-cinzel font-bold text-indigo-700 mb-2">Sera</h4>
+                    <p class="text-gray-600 text-sm italic mb-4">Baş Seraphim</p>
+                    <p class="text-gray-700">Cennet düzenini korumakla yükümlü en yüksek rütbeli melek. Cehennem'in ve Katliam'ın sırlarını büyük bir titizlikle saklar.</p>
+                </div>
+
+                <!-- Adam Kartı -->
+                <div class="bg-blue-100 rounded-xl p-6 text-center angel-card border-blue-400">
+                    <h4 class="text-2xl font-cinzel font-bold text-blue-700 mb-2">Adam</h4>
+                    <p class="text-gray-600 text-sm italic mb-4">İlk İnsan ve Exorcist'lerin Komutanı</p>
+                    <p class="text-gray-700">Kibirli ve kendine düşkün lider. Exorcist ordularını bizzat Cehennem'e götürerek yıkıma öncülük eder.</p>
+                </div>
+
+                <!-- Lute Kartı -->
+                <div class="bg-gray-100 rounded-xl p-6 text-center angel-card border-gray-400">
+                    <h4 class="text-2xl font-cinzel font-bold text-gray-700 mb-2">Lute</h4>
+                    <p class="text-gray-600 text-sm italic mb-4">Adam'ın Teğmeni</p>
+                    <p class="text-gray-700">Exorcist'ler arasındaki en sadık ve acımasız savaşçılardan biri. Adam'a olan bağlılığı sarsılmazdır ve Cehennem'i küçümser.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 3. Cennetin Doktrini ve Görünüşü (Yeni ve Uzun İçerik) -->
+        <!-- pb-40 eklenerek Cehennem içeriği ile araya büyük bir boşluk koyuluyor. -->
+        <div class="container mx-auto px-6 mt-20 md:mt-32 pt-16 pb-40 border-t border-indigo-200/50">
+            <h3 class="font-cinzel text-4xl font-bold text-center text-blue-600 mb-8">
+                Göksel Mükemmellik ve Doktrin
+            </h3>
+            <div class="max-w-4xl mx-auto space-y-8">
+                <p class="text-xl text-gray-700 leading-relaxed border-l-4 border-blue-400 pl-4 bg-blue-50 p-4 rounded-lg">
+                    Cennet, sonsuz lütuf ve kusursuzluğun kalesidir. Her ruh, en yüce standartlara göre yargılanır ve ancak saf erdemle kabul edilir. Bu diyarın huzuru, kesin ve değişmez kurallara bağlıdır; affedilme kavramı, buraya kabul edilmiş ruhlar için gereksizdir. Cennetin kararları kesindir ve tartışmaya kapalıdır.
+                </p>
+                
+                <h4 class="font-cinzel text-3xl font-bold text-indigo-700 mt-12 mb-4 text-center">Seraphim'in Görüşü</h4>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    Seraphim Konseyi, evrensel düzenin ve Cennetin sarsılmaz barışının muhafızlarıdır. Onlar için, Cehennem'deki ruhların kurtuluşu, yalnızca Cennetin statükosunu ve ilahi otoritesini riske atan tehlikeli bir kavramdır. Herhangi bir zayıflık belirtisi, kaosu davet edecektir. Bu nedenle, Katliam zorunlu bir koruma eylemi olarak görülmektedir. Charlie Morningstar'ın rehabilitasyon oteli projesi, Cennet hiyerarşisi için büyük bir alay konusu ve doğrudan bir tehdit olarak kabul edilmektedir.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-indigo-100">
+                        <h5 class="font-bold text-xl text-blue-500 mb-2">Huzurun Bedeli</h5>
+                        <p class="text-sm text-gray-600">Cennet'teki sonsuz mutluluğun sürdürülmesi, bazı zorlu kararları gerektirir. Bu kararlar, Cennet'teki melekler için bile sorgulanması zor olan, kadim bir doktrine dayanır. Katliam, bu huzurun devam etmesinin güvencesidir.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-indigo-100">
+                        <h5 class="font-bold text-xl text-blue-500 mb-2">Yargıların Kesinliği</h5>
+                        <p class="text-sm text-gray-600">Bir ruhun Cehennem'e düşmesi, onların sonsuza dek kurtuluş şansını kaybettiği anlamına gelir. Prenses Charlie'nin oteli, bu ilahi yargının bütünlüğüne meydan okuyan bir tehdit olarak algılanmaktadır. Cennet, kendi kurallarını çiğnemez.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="text-center text-2xl font-cinzel text-gray-500 mt-20 italic">
+                Cennetin ışığı sonsuzdur, fakat gölgeleri de bir o kadar keskindir.
+            </p>
+        </div>
+        <!-- Buradan sonra Cehennem Bölümü Başlar (Scroll ile) -->
+    </section>
+
+    <!-- CEHENNEM BÖLÜMÜ - Tüm Koyu ve Kırmızı İçerik -->
+    <div id="hell-content" class="flex-grow hell-background content-z-index text-white">
+
+        <!-- Cehennem Karşılama Başlığı -->
+        <section id="hell-welcome" class="pt-20 pb-10 flex items-center justify-center text-center px-4">
+            <div class="max-w-3xl bg-black bg-opacity-70 p-10 rounded-xl shadow-2xl shadow-red-900/70 border border-red-700/50">
+                <h2 class="font-cinzel text-6xl md:text-8xl font-extrabold text-white drop-shadow-[0_4px_4px_rgba(255,0,0,0.9)]">
+                    CEHENNEMDE <span class="text-red-600">KURTULUŞ</span>
+                </h2>
+                <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-xl mx-auto">
+                    Cehennemin Prensesi Charlie Morningstar'ın imkansız rüyasına katılın. Her şeytanın bir kurtuluş şansı hak ettiğine inandığımız otelimize göz atın!
+                </p>
+                <a href="#characters" class="shine-effect mt-10 inline-block bg-red-700 text-white font-bold text-lg px-8 py-3 rounded-full shadow-xl shadow-red-700/60 hover:bg-red-800 transition duration-300 transform hover:scale-105 uppercase tracking-widest">
+                    Kadroyla Tanışın
+                </a>
+            </div>
+        </section>
+        
+        <!-- Karakterler Bölümü -->
+        <section id="characters" class="py-20 bg-gray-950 bg-opacity-95 border-t border-b border-red-900">
+            <div class="container mx-auto px-6">
+                <h3 class="font-cinzel text-5xl font-bold text-center text-red-500 mb-16">
+                    Otel Sakinleri ve Personel
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    
+                    <!-- Charlie Morningstar Kartı -->
+                    <div class="bg-gray-900 rounded-xl overflow-hidden border-4 border-pink-400 character-card">
+                        <!-- Charlie Sanatı: İyilik, kötülük, yıldızlar ve boynuzlar (pembe/sarı/kırmızı) -->
+                        <div class="character-art-container">
+                             <svg class="w-48 h-48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L12 12M12 2L10 6M12 2L14 6" stroke="#FFD700" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M7 10H17L14 22L10 22L7 10Z" fill="#FF69B4"/>
+                                <path d="M12 10C14.7614 10 17 7.76142 17 5C17 2.23858 14.7614 0 12 0C9.23858 0 7 2.23858 7 5C7 7.76142 9.23858 10 12 10Z" fill="#FFC0CB"/>
+                                <path d="M18 10L19.5 7L21 10M3 10L4.5 7L6 10" stroke="#FF0000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 14V22" stroke="#FFD700" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="5" r="3" fill="#FFD700"/>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-2xl font-cinzel font-bold text-pink-400 mb-2">Charlie Morningstar</h4>
+                            <p class="text-gray-400 text-sm">Cehennemin prensesi ve otelin iyimser kurucusu. İmkansız bir hayalin peşinde koşuyor.</p>
+                        </div>
+                    </div>
+
+                    <!-- Vaggie Kartı -->
+                    <div class="bg-gray-900 rounded-xl overflow-hidden border-4 border-gray-400 character-card">
+                        <!-- Vaggie Sanatı: Göz bandı, mızrak ve kanat motifleri (gri/kırmızı) -->
+                        <div class="character-art-container">
+                            <svg class="w-48 h-48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2Z" fill="#374151" stroke="#9CA3AF" stroke-width="1.5"/>
+                                <path d="M16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16C14.2091 16 16 14.2091 16 12Z" fill="#D1D5DB"/>
+                                <path d="M12 8V12M12 16V12" stroke="#1F2937" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M18 6L16 8M6 6L8 8" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 2L12 10" stroke="#F87171" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M22 12L15 12M2 12L9 12" stroke="#4B5563" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-2xl font-cinzel font-bold text-gray-300 mb-2">Vaggie</h4>
+                            <p class="text-gray-400 text-sm">Charlie'nin sadık partneri ve otelin realist müdürü. Güçlü ve korumacı.</p>
+                        </div>
+                    </div>
+
+                    <!-- Angel Dust Kartı -->
+                    <div class="bg-gray-900 rounded-xl overflow-hidden border-4 border-purple-400 character-card">
+                        <!-- Angel Dust Sanatı: Örümcek bacakları, pembe ve beyaz çizgiler (mor/pembe) -->
+                        <div class="character-art-container">
+                            <svg class="w-48 h-48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="4" y="4" width="16" height="16" rx="8" fill="#A855F7" stroke="#E9D5FF" stroke-width="2"/>
+                                <path d="M12 6V18M12 6L14 8M12 6L10 8" stroke="#F9A8D4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M8 10H16M8 14H16" stroke="#F9A8D4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M19 8C20.6569 8 22 6.65685 22 5C22 3.34315 20.6569 2 19 2C17.3431 2 16 3.34315 16 5C16 6.65685 17.3431 8 19 8Z" fill="#F9A8D4"/>
+                                <path d="M5 8C6.65685 8 8 6.65685 8 5C8 3.34315 6.65685 2 5 2C3.34315 2 2 3.34315 2 5C2 6.65685 3.34315 8 5 8Z" fill="#F9A8D4"/>
+                                <path d="M12 12C14.2091 12 16 13.7909 16 16C16 18.2091 14.2091 20 12 20C9.79086 20 8 18.2091 8 16C8 13.7909 9.79086 12 12 12Z" fill="#E9D5FF"/>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-2xl font-cinzel font-bold text-pink-500 mb-2">Angel Dust</h4>
+                            <p class="text-gray-400 text-sm">Otelin ilk (ve en kaotik) misafiri. Cinayet işlemekten çekinmeyen bir film yıldızı.</p>
+                        </div>
+                    </div>
+
+                    <!-- Alastor Kartı -->
+                    <div class="bg-gray-900 rounded-xl overflow-hidden border-4 border-red-600 character-card">
+                        <!-- Alastor Sanatı: Geyik boynuzu, radyo mikrofonu ve tehditkar aura (kırmızı/siyah) -->
+                        <div class="character-art-container">
+                            <svg class="w-48 h-48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2L10 6L14 6L12 2Z" fill="#B91C1C"/>
+                                <rect x="11" y="6" width="2" height="12" fill="#1F2937"/>
+                                <circle cx="12" cy="18" r="3" fill="#B91C1C"/>
+                                <circle cx="12" cy="18" r="1.5" fill="#1F2937"/>
+                                <path d="M15 10L18 8M9 10L6 8" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M16 4L18 2M8 4L6 2" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M17 19C17 20.6569 15.6569 22 14 22H10C8.34315 22 7 20.6569 7 19H17Z" fill="#1F2937"/>
+                            </svg>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="text-2xl font-cinzel font-bold text-red-600 mb-2">Alastor (Radyo Şeytanı)</h4>
+                            <p class="text-gray-400 text-sm">Sadece eğlence için yardım teklif eden gizemli ve güçlü varlık. Oteldeki rolü şüpheli.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hakkında Bölümü -->
+        <section id="about" class="py-20 bg-black bg-opacity-70">
+            <div class="container mx-auto px-6 text-center max-w-3xl">
+                <h3 class="font-cinzel text-5xl font-bold text-center text-white mb-8">
+                    Görevimiz: <span class="text-red-500">Kurtuluş</span>
+                </h3>
+                <p class="text-lg text-gray-300 leading-relaxed">
+                    Hazbin Hotel (veya Mutlu Otel), Cehennem'deki aşırı nüfus sorununa barışçıl bir çözüm sunmayı amaçlayan bir projedir. İblislerin ve günahkarların rehabilitasyonu yoluyla Cennet'e gidişlerine olanak tanıyarak, yıllık katliamlara bir son vermeyi hedefliyoruz. Kulağa çılgınca geliyor, değil mi? Belki de öyledir. Ama denemeye değer!
+                </p>
+            </div>
+        </section>
+
+        <!-- Alt Bilgi (Footer) -->
+        <footer class="bg-gray-950 border-t-4 border-red-800 py-8">
+            <div class="container mx-auto px-6 text-center text-gray-500">
+                <p>&copy; 2025 Hazbin Hotel Hayran Sitesi. Tüm hakları (ve ruhları) saklıdır.</p>
+                <p class="mt-2 text-sm">Bu site sadece hayran yapımı bir projedir ve resmi bir bağlantısı yoktur.</p>
+            </div>
+        </footer>
+
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.getElementById('body-transition');
+            const heavenSection = document.getElementById('heaven-welcome');
+            
+            // Scroll geçiş noktasını dinamik olarak hesaplıyoruz. 
+            // Cennet içeriğinin bitmesine 400 piksel kala renk değişimi başlasın.
+            const calculateTransitionPoint = () => heavenSection.offsetHeight - 400;
+            let transitionPoint = calculateTransitionPoint(); 
+
+            const handleScroll = () => {
+                // Eğer sayfa kaydırma konumu geçiş noktasını aştıysa, Cehennem sınıfını ekle
+                if (window.scrollY > transitionPoint) {
+                    if (!body.classList.contains('in-hell')) {
+                        body.classList.add('in-hell');
+                    }
+                } else {
+                    // Geçiş noktasının üstündeyse, Cehennem sınıfını kaldır
+                    if (body.classList.contains('in-hell')) {
+                        body.classList.remove('in-hell');
+                    }
+                }
+            };
+            
+            window.addEventListener('scroll', handleScroll);
+            
+            // Sayfa boyutu değiştiğinde ve içerik yüklendiğinde geçiş noktasını yeniden hesapla
+            window.addEventListener('resize', () => {
+                transitionPoint = calculateTransitionPoint();
+                handleScroll(); // Anında renk güncellemesi yap
+            });
+            
+            // İlk yüklemede de çalıştır
+            handleScroll();
+        });
+    </script>
+</body>
+</html>
